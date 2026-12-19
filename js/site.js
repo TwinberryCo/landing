@@ -1,12 +1,13 @@
 // Set the language before the first paint, including on the cookie policy page.
 (() => {
   const root = document.documentElement;
+  const languages = ['it', 'en', 'de'];
   let lang = new URLSearchParams(location.search).get('lang');
   try {
-    if (lang === 'it' || lang === 'en') localStorage.setItem('twinberry-lang', lang);
+    if (languages.includes(lang)) localStorage.setItem('twinberry-lang', lang);
     else lang = localStorage.getItem('twinberry-lang');
   } catch { /* The URL works even when local storage is unavailable. */ }
-  root.lang = lang === 'en' ? 'en' : 'it';
+  root.lang = languages.includes(lang) ? lang : 'it';
   root.classList.add('js');
 
   // Use the registered CookieYes domain and keep local visits out of GA4.

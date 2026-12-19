@@ -14,8 +14,9 @@
 }
 *, *::before, *::after { box-sizing: border-box }
 body, figure, h1, h2, h3, p { margin: 0 }
-html[lang=it] :is(main,header,footer,dialog,.skip) [lang=en],
-html[lang=en] :is(main,header,footer,dialog,.skip) [lang=it],
+html[lang=it] :is(main,header,footer,dialog,.skip) [lang]:not([lang=it]),
+html[lang=en] :is(main,header,footer,dialog,.skip) [lang]:not([lang=en]),
+html[lang=de] :is(main,header,footer,dialog,.skip) [lang]:not([lang=de]),
 .symbols, .mobile-contact, .toggle, .hotspot { display: none }
 a { color: inherit; text-decoration: none }
 button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0 }
@@ -83,7 +84,7 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
 .masthead nav, .tools, .languages { display: flex; align-items: center }
 .masthead nav { gap: clamp(22px, 2.7vw, 56px); font-size: .92rem; font-weight: 500; letter-spacing: -.025em }
 .masthead nav a, .languages a { padding-block: 12px }
-.masthead nav a:hover, .languages a:hover, footer a:hover, footer button:hover, .contact-links a[href^="tel"]:hover {
+.masthead nav a:hover, .languages a:hover, footer a:not(.pill):hover, footer button:hover {
   text-decoration: underline;
   text-underline-offset: .3em;
 }
@@ -96,8 +97,19 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
 /* Product */
 .hero, .classic { display: grid; grid-template-columns: 49% 51% }
 .hero-copy {
+  position: relative;
+  isolation: isolate;
   align-self: center;
   padding: clamp(68px, 6vw, 124px) 2vw clamp(72px, 6.7vw, 140px) var(--edge);
+}
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../images/loghi/PittogrammaNero.svg") center / clamp(42px, 4.5vw, 82px) auto space round;
+  opacity: .16;
+  mask-image: linear-gradient(225deg, black, transparent 38%, transparent 76%, #0006);
 }
 .hero-copy p:not(.label) {
   font-size: clamp(1.08rem, 1.35vw, 1.55rem);
@@ -250,16 +262,33 @@ summary::after {
 details[open] summary::after { transform: rotate(45deg) }
 details p { padding: 0 6% 1.8rem 0 }
 details a { text-decoration: underline; text-underline-offset: .2em }
-.contact { text-align: center }
+.contact { text-align: center; position: relative; isolation: isolate }
+.contact::before, .contact::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 24%;
+  z-index: -1;
+  background: url("../images/loghi/PittogrammaNero.svg") center / clamp(42px, 5vw, 90px) auto space round;
+  opacity: .18;
+  mask-image: linear-gradient(to right, black, transparent);
+}
+.contact::before { left: 0 }
+.contact::after { right: 0; mask-image: linear-gradient(to left, black, transparent) }
+.phone { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); gap: 1rem }
+.phone:hover { background: white }
 .contact .label, .contact-links { justify-content: center }
 .contact .label::after { content: ""; height: 1px; width: 36px; background: currentColor }
 .contact h2 { margin: 2rem 0; font-size: clamp(2.6rem, 6vw, 9.5rem) }
-.contact-links { display: flex; gap: 2.25rem; margin-top: 2rem; align-items: center }
+.contact-links { display: flex; gap: 1rem; margin-top: 2rem; align-items: center }
 
 /* Footer */
 footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--ink); color: #fff }
 .footer-main, .footer-base { display: flex; justify-content: space-between; gap: 2rem }
-.footer-main { align-items: flex-start; margin-bottom: 5vw }
+#donate { background: white; color: var(--ink); gap: .85rem }
+#donate:hover { background: #e6e6e2 }
+#donate:focus-visible { outline-color: white }
+.footer-main { align-items: center; margin-bottom: 5vw }
 .social { display: flex; flex-wrap: wrap; gap: 1rem 2rem; font-size: .94rem }
 .social .icon { width: 16px }
 #newsletter {
@@ -355,15 +384,42 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   .classic-copy h2 { max-width: none }
   .people { gap: 2.5rem }
   .people img { margin-bottom: 1.35rem }
-  .contact-links { flex-direction: column; gap: 1.5rem }
-  .footer-main { flex-direction: column; gap: 2.6rem; margin-bottom: 3rem }
+  .contact::before, .contact::after {
+    inset: 18px var(--edge) auto;
+    width: auto;
+    height: 32px;
+    background-size: 40px auto;
+    background-repeat: space no-repeat;
+    mask-image: linear-gradient(to right, transparent, black 30% 70%, transparent);
+  }
+  .contact::after { top: auto; bottom: 18px }
+  .contact-links { flex-direction: column; gap: .8rem }
+  .contact-links .pill { width: min(100%, 17rem) }
+  .footer-main { align-items: flex-start; flex-direction: column; gap: 2.6rem; margin-bottom: 3rem }
   #newsletter { grid-template-columns: 1fr; gap: 1.75rem }
   .social { flex-direction: column }
   .footer-base { display: grid; grid-template-columns: auto auto; justify-items: start; gap: 1rem }
   .footer-base > :last-child { grid-row: 1; grid-column: 2 }
 }
+@media (max-width: 360px) {
+  .languages a { padding-inline: .35rem }
+  .tools { gap: 8px }
+  .brand img { width: 90px }
+  .footer-base { grid-template-columns: 1fr; gap: .75rem }
+  .footer-base > :last-child { grid-area: auto; margin: 0 }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
+  @keyframes reveal {
+    from { opacity: 0; translate: 0 24px }
+    to { opacity: 1; translate: 0 0 }
+  }
+  .reveal:focus-within { opacity: 1 !important; translate: none !important }
+  .reveal { animation: reveal .65s cubic-bezier(.22,.7,.25,1) backwards }
+  @media (min-width: 721px) {
+    :is(.steps, .people) .reveal:nth-child(2), .classic-copy.reveal { animation-delay: 90ms }
+    :is(.steps, .people) .reveal:nth-child(3) { animation-delay: 180ms }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important }

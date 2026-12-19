@@ -1,5 +1,6 @@
-html[lang="it"] :is(main, footer) [lang="en"],
-html[lang="en"] :is(main, footer) [lang="it"],
+html[lang=it] :is(main, footer) [lang]:not([lang=it]),
+html[lang=en] :is(main, footer) [lang]:not([lang=en]),
+html[lang=de] :is(main, footer) [lang]:not([lang=de]),
 .cky-audit-table-element:not(:empty) + .audit-fallback {
   display: none;
 }

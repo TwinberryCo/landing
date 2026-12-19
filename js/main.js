@@ -45,15 +45,35 @@
   const submit = newsletter.querySelector('button');
   const status = document.querySelector('#mc-status');
   const messages = {
-    pending: ['Invio in corso…', 'Submitting…'],
-    success: ['Richiesta ricevuta. Controlla la tua posta per eventuali istruzioni di conferma.', 'Request received. Check your inbox for any confirmation instructions.'],
-    existing: ['Questo indirizzo è già iscritto.', 'This email is already subscribed.'],
-    invalid: ['Inserisci un indirizzo email valido.', 'Enter a valid email address.'],
-    error: ['Non è stato possibile verificare l’iscrizione. Riprova più tardi o scrivici a info@twinberry.it.', 'We could not verify your subscription. Try again later or email info@twinberry.it.'],
+    pending: {
+      it: 'Invio in corso…',
+      en: 'Submitting…',
+      de: 'Wird gesendet…',
+    },
+    success: {
+      it: 'Richiesta ricevuta. Controlla la tua posta per eventuali istruzioni di conferma.',
+      en: 'Request received. Check your inbox for any confirmation instructions.',
+      de: 'Anfrage erhalten. Schau in deinem Posteingang nach, ob du deine Anmeldung bestätigen musst.',
+    },
+    existing: {
+      it: 'Questo indirizzo è già iscritto.',
+      en: 'This email is already subscribed.',
+      de: 'Diese E-Mail-Adresse ist bereits angemeldet.',
+    },
+    invalid: {
+      it: 'Inserisci un indirizzo email valido.',
+      en: 'Enter a valid email address.',
+      de: 'Gib eine gültige E-Mail-Adresse ein.',
+    },
+    error: {
+      it: 'Non è stato possibile verificare l’iscrizione. Riprova più tardi o scrivici a info@twinberry.it.',
+      en: 'We could not verify your subscription. Try again later or email info@twinberry.it.',
+      de: 'Wir konnten deine Anmeldung nicht überprüfen. Versuche es später erneut oder schreib uns an info@twinberry.it.',
+    },
   };
   function showStatus(state) {
     status.dataset.state = state;
-    status.textContent = messages[state]?.[root.lang === 'en' ? 1 : 0] || '';
+    status.textContent = messages[state]?.[root.lang] || '';
   }
   email.addEventListener('invalid', () => showStatus('invalid'));
   email.addEventListener('input', () => showStatus(''));
@@ -103,11 +123,17 @@
   const translations = [];
   for (const [selector, attribute, key] of attrs) {
     for (const node of document.querySelectorAll(selector)) {
-      translations.push({node, attribute, it: node.getAttribute(attribute), en: node.dataset[key]});
+      translations.push({node, attribute, it: node.getAttribute(attribute), en: node.dataset[key], de: node.dataset[key.replace(/^en/, 'de')]});
     }
   }
   const description = document.querySelector('meta[name="description"]');
+  const titles = {
+    it: document.title,
+    en: 'Twinberry — Made-to-measure glasses',
+    de: 'Twinberry — Brillen nach Maß',
+  };
   const descriptions = {
+    de: 'Entdecke Brillen nach Maß von Twinberry. Aus einem 3D-Scan deines Gesichts entsteht eine modulare Fassung in deiner Wunschform und -farbe.',
     it: description.content,
     en: 'Explore Twinberry eyewear. A 3D scan of your face becomes a made-to-measure, customisable, modular frame.',
   };
@@ -115,7 +141,7 @@
   function setLanguage(lang) {
     root.lang = lang;
     showStatus(status.dataset.state || '');
-    document.title = lang === 'en' ? 'Twinberry — Made-to-measure glasses' : 'Twinberry — Occhiali su misura';
+    document.title = titles[lang];
     description.content = descriptions[lang];
     for (const item of translations) item.node.setAttribute(item.attribute, item[lang]);
     for (const link of languageLinks) {
@@ -146,4 +172,18 @@
   }
   window.addEventListener('hashchange', followOldLink);
   followOldLink();
+
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        entry.target.classList.add('reveal');
+      }
+    });
+    document.querySelectorAll(
+      '.hero-copy, .section-head, .steps article, .classic > *, .people article, ' +
+      '.faq h2, .questions details, .contact, #newsletter, .footer-main'
+    ).forEach(element => observer.observe(element));
+  }
 })();
