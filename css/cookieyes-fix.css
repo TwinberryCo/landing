@@ -107,3 +107,9 @@
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* Local previews don't load the production banner. */
+.preview .cky-banner-element,
+.preview .consent-instructions {
+  display: none;
+}

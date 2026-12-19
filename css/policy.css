@@ -1,0 +1,175 @@
+html[lang="it"] :is(main, footer) [lang="en"],
+html[lang="en"] :is(main, footer) [lang="it"],
+.cky-audit-table-element:not(:empty) + .audit-fallback {
+  display: none;
+}
+
+body {
+  margin: 0;
+  background: #f7f7f5;
+  color: #141414;
+  font: 400 1rem/1.7 Inter, Arial, sans-serif;
+  --line: 1px solid #d5d5d1;
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+}
+
+body > header,
+body > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+body > header {
+  border-bottom: var(--line);
+}
+
+body > footer {
+  padding-block: 1.75rem;
+  border-top: var(--line);
+}
+
+:is(header, main, footer) a {
+  color: inherit;
+  text-underline-offset: .25em;
+}
+
+:is(header, footer) a,
+.home {
+  text-decoration: none;
+}
+
+:is(header, main, footer) a:hover {
+  text-decoration: underline;
+}
+
+:is(header, main, footer) :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.brand img {
+  display: block;
+  filter: invert(1);
+  height: auto;
+}
+
+header nav {
+  display: flex;
+}
+
+header nav a {
+  text-align: center;
+  min-width: 44px;
+  line-height: 44px;
+  color: #60605e;
+}
+
+header nav [aria-current] {
+  color: #141414;
+  text-decoration: underline;
+}
+
+main {
+  max-width: 58rem;
+  margin: clamp(2.5rem, 6vw, 6rem) auto;
+  padding-inline: var(--gutter);
+}
+
+.home {
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.home span {
+  margin-right: .4rem;
+}
+
+h1, h2 {
+  text-wrap: balance;
+  font-weight: 500;
+  line-height: 1.13;
+}
+
+h1 {
+  margin: 1.25rem 0;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  letter-spacing: -.06em;
+}
+
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -.04em;
+}
+
+.dates, .credit {
+  color: #5c5c58;
+  font-size: .875rem;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 2rem;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+main > section {
+  border-top: var(--line);
+  padding-block: clamp(2rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+main p {
+  margin: 0;
+  max-width: 75ch;
+  color: #383836;
+}
+
+main p + p {
+  margin-top: 1rem;
+}
+
+.cky-audit-table-element {
+  overflow-x: auto;
+}
+
+main .cky-banner-element {
+  border: none;
+  background: #141414;
+  color: white;
+  padding: .875rem 1.5rem;
+  margin-bottom: 1.5rem;
+  font: 500 .9375rem/1.4 Inter, Arial, sans-serif;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+main .cky-banner-element:hover {
+  background: #383836;
+}
+
+main .cky-banner-element:focus-visible {
+  outline-color: #141414;
+}
+
+.browsers {
+  display: flex;
+  gap: .5rem 1.5rem;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  font-weight: 500;
+}
+
+.credit {
+  max-width: none;
+  border-top: var(--line);
+  padding-top: 1.5rem;
+}
