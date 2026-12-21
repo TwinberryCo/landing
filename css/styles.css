@@ -406,6 +406,45 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   .footer-base > :last-child { grid-area: auto; margin: 0 }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .js .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    transition: opacity .32s ease;
+    /* Release the page even if the deferred script never runs. */
+    animation: dismiss-loader .32s 2s forwards;
+  }
+  .js .preloader::before, .js .preloader::after {
+    content: "";
+    grid-area: 1 / 1;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .js .preloader::before {
+    width: 108px;
+    background: conic-gradient(#ffffff18 25%, white);
+    mask: radial-gradient(closest-side, transparent 95%, black 97%);
+    animation: loader-orbit .9s linear infinite;
+  }
+  .js .preloader::after {
+    width: 84px;
+    background: url("../images/loghi/PittogrammaBiancoCerchio.svg") center / contain no-repeat;
+    animation: loader-enter .46s ease-out both, loader-pulse .65s .46s ease-in-out infinite alternate;
+  }
+  @keyframes loader-enter {
+    from { opacity: 0; transform: scale(.55) rotate(-24deg) }
+    70% { opacity: 1; transform: scale(1.07) rotate(3deg) }
+    to { transform: scale(1) }
+  }
+  @keyframes loader-pulse { to { scale: .9 } }
+  @keyframes loader-orbit { to { transform: rotate(1turn) } }
+  .js .preloader.ready { opacity: 0 }
+  .js body:focus-within .preloader { display: none }
+  @keyframes dismiss-loader { to { opacity: 0; visibility: hidden } }
   html { scroll-behavior: smooth }
   @keyframes reveal {
     from { opacity: 0; translate: 0 24px }

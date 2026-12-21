@@ -10,7 +10,7 @@ SITE = 'https://' + (ROOT / 'CNAME').read_text().strip() + '/'
 PATHS = {'it': '', 'en': 'en/', 'de': 'de/'}
 HOME = 'index.html'
 POLICY = 'cookie-policy.html'
-IMAGE = SITE + 'images/occhiali.jpeg'
+IMAGE = SITE + 'images/occhiali-hd.webp'
 META = {
     HOME: {
         'it': ('Occhiali su misura con scansione e stampa 3D | Twinberry',
@@ -58,7 +58,7 @@ def head(page, lang, urls):
     props = {'type': 'website', 'site_name': 'Twinberry', 'url': url,
              'locale': {'it': 'it_IT', 'en': 'en_GB', 'de': 'de_DE'}[lang],
              'title': title, 'description': description, 'image': IMAGE,
-             'image:width': '613', 'image:height': '427',
+             'image:width': '1536', 'image:height': '1024',
              'image:alt': {'it': 'Dettaglio della montatura Twinberry Classic',
                            'en': 'Twinberry Classic frame detail',
                            'de': 'Detail der Twinberry Classic'}[lang]}

@@ -4,6 +4,23 @@
   const toggle = document.querySelector('.toggle');
   const detail = document.querySelector('#detail');
 
+  const loader = document.querySelector('.preloader');
+  if (loader && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const photo = document.querySelector('.product img');
+    const dismiss = () => {
+      loader.classList.add('ready');
+      setTimeout(() => loader.remove(), 350);
+    };
+    setTimeout(() => {
+      if (photo.complete) dismiss();
+      else {
+        photo.addEventListener('load', dismiss, { once: true });
+        photo.addEventListener('error', dismiss, { once: true });
+      }
+    }, 600);
+    setTimeout(() => loader.remove(), 2350);
+  }
+
   function setMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('open', open);
