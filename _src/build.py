@@ -80,7 +80,7 @@ def localize(source, page, lang, urls):
         pattern = rf'{attr}="([^"]*)" data-en-{key}="([^"]*)" data-de-{key}="([^"]*)"'
         html = re.sub(pattern, lambda m: f'{attr}="{dict(zip(PATHS, m.groups()))[lang]}"', html)
     prefix = '../' if PATHS[lang] else ''
-    html = re.sub(r'(src|href)="(?=images/|css/|js/|apple-touch-icon.png|site.webmanifest)',
+    html = re.sub(r'(src|href)="(?=images/|css/|js/|android-chrome-192x192.png|apple-touch-icon.png|site.webmanifest)',
                   rf'\1="{prefix}', html)
     for code, path in PATHS.items():
         dest = prefix + path + ('' if page == HOME else POLICY)
