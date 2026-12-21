@@ -1,13 +1,51 @@
-// Set the language before the first paint, including on the cookie policy page.
+// Use the static page language. Preserve old ?lang= links and explicit preferences.
 (() => {
   const root = document.documentElement;
-  const languages = ['it', 'en', 'de'];
-  let lang = new URLSearchParams(location.search).get('lang');
+  const links = [...document.querySelectorAll('link[rel="alternate"][hreflang]')];
+  const current = new URL(location.href);
+  const requested = current.searchParams.get('lang');
+  const valid = value => ['it', 'en', 'de'].includes(value);
+  let target = valid(requested) ? requested : root.lang;
   try {
-    if (languages.includes(lang)) localStorage.setItem('twinberry-lang', lang);
-    else lang = localStorage.getItem('twinberry-lang');
-  } catch { /* The URL works even when local storage is unavailable. */ }
-  root.lang = languages.includes(lang) ? lang : 'it';
+    if (valid(requested)) localStorage.setItem('twinberry-lang', requested);
+    else if (!document.referrer && current.pathname === '/' && !current.search && !current.hash) {
+      const saved = localStorage.getItem('twinberry-lang');
+      if (valid(saved)) target = saved;
+    }
+  } catch { /* The language links work without storage. */ }
+
+  function localPage(lang) {
+    const path = new URL(links.find(link => link.hreflang === lang).href).pathname;
+    const base = new URL('../', document.currentScript.src);
+    const url = new URL(path.slice(1), base);
+    if (url.protocol === 'file:' && path.endsWith('/')) url.pathname += 'index.html';
+    return url;
+  }
+  if (target !== root.lang || valid(requested)) {
+    const url = localPage(target);
+    current.searchParams.delete('lang');
+    url.search = current.search;
+    url.hash = current.hash;
+    location.replace(url);
+    return;
+  }
+  const pages = Object.fromEntries(['it', 'en', 'de'].map(lang => [lang, localPage(lang)]));
+  document.addEventListener('DOMContentLoaded', () => {
+    if (location.protocol === 'file:') {
+      for (const link of document.querySelectorAll('a[href^="./"]')) {
+        if (link.pathname.endsWith('/')) link.pathname += 'index.html';
+      }
+    }
+    for (const link of document.querySelectorAll('a[hreflang]')) {
+      const url = pages[link.hreflang];
+      url.search = current.search;
+      link.href = url.href;
+      link.addEventListener('click', () => {
+        link.hash = location.hash;
+        try { localStorage.setItem('twinberry-lang', link.hreflang); } catch { /* Optional. */ }
+      });
+    }
+  });
   root.classList.add('js');
 
   // Use the registered CookieYes domain and keep local visits out of GA4.

@@ -39,7 +39,6 @@
     assemblyButton.setAttribute('aria-expanded', String(separated));
   });
 
-  const languageLinks = document.querySelectorAll('.languages a');
   const newsletter = document.querySelector('#mc-form');
   const email = newsletter.elements.EMAIL;
   const submit = newsletter.querySelector('button');
@@ -115,55 +114,6 @@
     document.head.append(script);
     newsletter.dispatchEvent(new Event('newsletter_submit', { bubbles: true }));
   });
-  const attrs = [
-    ['[data-en-alt]', 'alt', 'enAlt'],
-    ['[data-en-label]', 'aria-label', 'enLabel'],
-    ['[data-en-placeholder]', 'placeholder', 'enPlaceholder'],
-  ];
-  const translations = [];
-  for (const [selector, attribute, key] of attrs) {
-    for (const node of document.querySelectorAll(selector)) {
-      translations.push({node, attribute, it: node.getAttribute(attribute), en: node.dataset[key], de: node.dataset[key.replace(/^en/, 'de')]});
-    }
-  }
-  const description = document.querySelector('meta[name="description"]');
-  const titles = {
-    it: document.title,
-    en: 'Twinberry — Made-to-measure glasses',
-    de: 'Twinberry — Brillen nach Maß',
-  };
-  const descriptions = {
-    de: 'Entdecke Brillen nach Maß von Twinberry. Aus einem 3D-Scan deines Gesichts entsteht eine modulare Fassung in deiner Wunschform und -farbe.',
-    it: description.content,
-    en: 'Explore Twinberry eyewear. A 3D scan of your face becomes a made-to-measure, customisable, modular frame.',
-  };
-
-  function setLanguage(lang) {
-    root.lang = lang;
-    showStatus(status.dataset.state || '');
-    document.title = titles[lang];
-    description.content = descriptions[lang];
-    for (const item of translations) item.node.setAttribute(item.attribute, item[lang]);
-    for (const link of languageLinks) {
-      if (link.hreflang === lang) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    }
-    document.querySelector('#policy').search = '?lang=' + lang;
-    try { localStorage.setItem('twinberry-lang', lang); } catch { /* URL still works without storage. */ }
-  }
-
-  setLanguage(root.lang);
-  for (const link of languageLinks) {
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const url = new URL(location.href);
-      url.searchParams.set('lang', link.hreflang);
-      history.replaceState(null, '', url);
-      setLanguage(link.hreflang);
-    });
-  }
-
   // Keep links to the previous landing page sections usable.
   const redirects = { about: 'metodo', services: 'metodo', portfolio: 'classic', who_we_are: 'team', contact: 'contatti' };
   function followOldLink() {
