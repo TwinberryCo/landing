@@ -1,5 +1,6 @@
 """Edit _src/*.html, then run python3 _src/build.py to regenerate all public pages."""
 from html import escape
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -153,6 +154,18 @@ def localize(source, page, lang, urls):
         html = re.sub(pattern, lambda m: f'{attr}="{dict(zip(PATHS, m.groups()))[lang]}"', html)
     if page == HOME:
         html = html.replace('{{models}}', model_gallery(lang))
+        # Pages can serve fresh HTML while a browser still caches the previous
+        # stylesheet or gallery script. Version each asset by its content.
+        assets = {
+            'css/styles.css': ['css/styles.css'],
+            'js/main.js': ['js/main.js', 'js/frames.min.js'],
+        }
+        for asset, files in assets.items():
+            fingerprint = sha256()
+            for file in files:
+                fingerprint.update((ROOT / file).read_bytes())
+            version = fingerprint.hexdigest()[:16]
+            html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
     prefix = '../' if PATHS[lang] else ''
     html = re.sub(r'(src|href|data-full)="(?=images/|css/|js/|android-chrome-192x192.png|apple-touch-icon.png|site.webmanifest)',
                   rf'\1="{prefix}', html)

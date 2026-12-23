@@ -19,7 +19,9 @@
     en: ['Fold temples', 'Open temples'],
     de: ['Bügel einklappen', 'Bügel ausklappen']
   }[root.lang];
-  const viewerURL = new URL('frames.min.js', document.currentScript.src);
+  const scriptURL = new URL(document.currentScript.src);
+  const viewerURL = new URL('frames.min.js', scriptURL);
+  viewerURL.search = scriptURL.search;
   const panel = document.createElement('div');
   panel.className = 'viewer';
   panel.innerHTML = `
