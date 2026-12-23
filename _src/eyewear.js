@@ -77,14 +77,9 @@ function blend(a,b,r) {
 }
 
 function outerProfile(type) {
-  if (type==='O') return null;
+  if (type==='O'||type==='T') return null;
   const p=new T.Shape();
-  if (type==='T') {
-    p.moveTo(52,17);
-    p.bezierCurveTo(52,26,59,34,68,34);
-    p.bezierCurveTo(70,34,69,32,69,31);
-    p.bezierCurveTo(68,23,61,17,52,17);
-  } else if (type==='P') {
+  if (type==='P') {
     // Keep a continuous rounded surround on all four sides of each inlay.
     // The endpiece is part of this outline, including the lower return.
     p.moveTo(7,8);
@@ -122,13 +117,11 @@ function front(type,step) {
     } else if (type==='T') {
       if (sx<0) {
         const radius=Math.hypot(x-35,y);
-        rim=blend(radius-27,outer(x,y),1.5);
+        rim=radius-27;
         hole=radius-22;
       } else {
         const u=abs(x-35),v=abs(y);
         rim=rounded(u-27,v-27,13);
-        const tab=rounded(abs((x+y-85)*Math.SQRT1_2)-7,abs((x-y-35)*Math.SQRT1_2)-3.6,1.4);
-        rim=blend(rim,tab,1.6);
         hole=rounded(u-22,v-22,9);
       }
     } else {

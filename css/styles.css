@@ -5,7 +5,7 @@
   --muted: #565652;
   --rule: 1px solid #d5d5d1;
   --edge: clamp(24px, 5.55vw, 128px);
-  --space: clamp(76px, 8.5vw, 176px);
+  --space: clamp(76px, 8.5vw, min(176px, 10vh));
   --bar: clamp(80px, 6.35vw, 108px);
   color: var(--ink);
   background: var(--paper);
@@ -98,7 +98,7 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
   position: relative;
   isolation: isolate;
   align-self: center;
-  padding: clamp(68px, 6vw, 124px) 2vw clamp(72px, 6.7vw, 140px) var(--edge);
+  padding: clamp(68px, 6vw, min(124px, 11vh)) 2vw clamp(72px, 6.7vw, min(140px, 13vh)) var(--edge);
 }
 .hero-copy::before {
   content: "";
@@ -371,7 +371,7 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   h1 { font-size: clamp(3.7rem, 14.7vw, 5.3rem); line-height: .96 }
   h2 { font-size: clamp(2.65rem, 9.5vw, 3.6rem) }
   .hero, .classic, .steps, .people { grid-template-columns: 1fr }
-  .hero-copy { padding: clamp(40px, 9vw, 60px) var(--edge) 42px }
+  .hero-copy { padding: clamp(28px, 7vw, 44px) var(--edge) 30px }
   .hero-copy p:not(.label) { margin: 22px 0 24px; max-width: 26em }
   .product { aspect-ratio: 1.22 }
   .product figcaption { padding: 3rem var(--edge) 1.3rem }
@@ -466,10 +466,10 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
 }
 
 /* Frame gallery */
-#modelli { max-width: 1540px; margin-inline: auto }
+#modelli { max-width: 1540px; margin-inline: auto; padding-block-start: clamp(32px, 3.5vw, 64px) }
 #modelli .section-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 0 }
 #modelli h2 { padding: 0 }
-.models { margin-top: 2rem }
+.models { margin-top: 1rem }
 .model-picker:not([hidden]) {
   display: flex;
   gap: 4px;
@@ -535,8 +535,8 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
 .viewer-controls button:hover, .fold-temples:hover, .view-3d:hover { background: var(--ink); color: white }
 .viewer span, .viewer-error { position: absolute; inset: auto 0 1rem; text-align: center; font-size: .8rem; pointer-events: none }
 .viewer-error { background: var(--paper); padding: .5rem }
-.model-info { max-width: 28rem; container-type: inline-size }
-.model-info h3 { font-size: clamp(2.4rem, 3.65vw, 4rem) }
+.model-info { max-width: 32.5rem; container-type: inline-size }
+.model-info h3 { font-size: min(clamp(2.4rem, 3.65vw, 4rem), 12.3cqi); white-space: nowrap }
 .model-info p { max-width: 40ch }
 .frame-colors:not([hidden]) {
   display: grid;
@@ -592,6 +592,10 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   .models { display: contents }
   .model-picker:not([hidden]) { margin: 0 }
   .model { grid-column: 1 / -1 }
+  /* Keep each section inside one 1080p screen: cap the square media. */
+  /* 58vh fits with room to spare after trimming the top padding above #modelli. */
+  .model .stage { width: min(100%, 58vh); margin-inline: auto }
+  .people img { width: min(100%, 40vh); margin-inline: auto }
 }
 @media (max-width: 900px) {
   .model-picker:not([hidden]) { margin-inline: auto }
@@ -603,7 +607,7 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   .model-picker button { flex: 1; padding-inline: 0; font-size: clamp(.74rem, 3.4vw, .94rem) }
   .model:not([hidden]) { grid-template-columns: 1fr; gap: 1rem; padding-top: 0; border: 0 }
   .model-info { display: flex; flex-direction: column; max-width: none }
-  .model-info h3 { font-size: min(2.4rem, 10vw) }
+  .model-info h3 { font-size: min(2.4rem, 10vw, 12cqi) }
   .views { order: -2; margin: 0 }
   .frame-colors:not([hidden]) { order: -1; margin: 1rem 0 1.5rem }
   .model-info .pill { margin-top: 1.5rem }
