@@ -4,6 +4,169 @@
   const toggle = document.querySelector('.toggle');
   const detail = document.querySelector('#detail');
 
+  const picker = document.querySelector('.model-picker');
+  const choices = [...picker.querySelectorAll('button')];
+  let viewIndex = 0;
+  let color = 'black';
+
+  const labels = {
+    it: ['Foto', 'Trascina o usa le frecce per ruotare', 'Ingrandisci', 'Riduci', 'Ripristina vista', '3D non disponibile. Puoi usare le foto.'],
+    en: ['Photos', 'Drag or use arrow keys to rotate', 'Zoom in', 'Zoom out', 'Reset view', '3D unavailable. You can still browse photos.'],
+    de: ['Fotos', 'Zum Drehen ziehen oder Pfeiltasten nutzen', 'Vergrößern', 'Verkleinern', 'Ansicht zurücksetzen', '3D nicht verfügbar. Die Fotos bleiben verfügbar.']
+  }[root.lang];
+  const foldLabels = {
+    it: ['Chiudi le aste', 'Apri le aste'],
+    en: ['Fold temples', 'Open temples'],
+    de: ['Bügel einklappen', 'Bügel ausklappen']
+  }[root.lang];
+  const viewerURL = new URL('frames.min.js', document.currentScript.src);
+  const panel = document.createElement('div');
+  panel.className = 'viewer';
+  panel.innerHTML = `
+    <canvas tabindex="0"></canvas>
+    <div class="viewer-controls">
+      <button type="button" data-action="photo">${labels[0]}</button>
+      <button type="button" data-action="out" aria-label="${labels[3]}">−</button>
+      <button type="button" data-action="in" aria-label="${labels[2]}">+</button>
+      <button type="button" data-action="reset" aria-label="${labels[4]}">↺</button>
+    </div>
+    <button class="fold-temples" type="button" data-action="fold">${foldLabels[0]}</button>
+    <span>${labels[1]}</span>`;
+  const canvas = panel.querySelector('canvas');
+  const foldButton = panel.querySelector('.fold-temples');
+  let viewer, loading, active, is3D = false, closed = false;
+
+  function fold(value) {
+    closed = value;
+    viewer.setClosed(closed);
+    foldButton.textContent = foldLabels[Number(closed)];
+  }
+
+  function loadViewer() {
+    if (!loading) loading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = viewerURL;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    return loading;
+  }
+
+  function displayStage() {
+    const stage = active.querySelector('.stage');
+    const toggle = stage.querySelector('button.view-3d');
+    toggle.hidden = is3D;
+    if (is3D) {
+      stage.append(panel);
+      canvas.setAttribute('aria-label', [active.querySelector('h3').textContent,
+        active.querySelector('.frame-colors strong').textContent, labels[1]].join(' · '));
+      viewer.show(active.id.slice(-1).toUpperCase(), color);
+    } else panel.remove();
+    active.querySelectorAll('.views button').forEach((view, index) => {
+      view.setAttribute('aria-pressed', String(!is3D && index === viewIndex));
+    });
+  }
+
+  function unavailable() {
+    is3D = false;
+    displayStage();
+    const status = document.createElement('span');
+    status.className = 'viewer-error';
+    status.setAttribute('role','status');
+    status.textContent = labels[5];
+    active.querySelector('.stage').append(status);
+    document.querySelectorAll('.view-3d').forEach(button => button.disabled = true);
+  }
+  canvas.addEventListener('webglcontextlost', unavailable);
+  panel.addEventListener('click', event => {
+    switch (event.target.dataset.action) {
+      case 'photo':
+        is3D = false;
+        displayStage();
+        active.querySelector('.view-3d').focus({preventScroll:true});
+        break;
+      case 'fold': fold(!closed); break;
+      case 'reset': fold(false); viewer.reset(); break;
+      case 'in': viewer.changeZoom(1.2); break;
+      case 'out': viewer.changeZoom(1/1.2); break;
+    }
+  });
+
+  function updateColor(model) {
+    const swatch = model.querySelector(`.swatches input[value="${color}"]`);
+    swatch.checked = true;
+    const name = swatch.getAttribute('aria-label');
+    model.querySelector('.frame-colors strong').textContent = name;
+
+    const suffix = color === 'black' ? '' : '-' + color;
+    const preview = model.querySelector('.stage img');
+    model.querySelectorAll('.views img').forEach((thumb, index) => {
+      const full = thumb.dataset.full.replace('.webp', suffix + '.webp');
+      const small = full.replace('models/', 'models/thumbs/');
+      if (thumb.getAttribute('src') !== small) thumb.src = small;
+      if (index === viewIndex) {
+        if (preview.getAttribute('src') !== full) preview.src = full;
+        preview.alt = thumb.alt + ' · ' + name;
+      }
+    });
+    const contact = model.querySelector('.pill');
+    const subject = model.querySelector('h3').textContent + ' · ' + name;
+    contact.search = '?subject=' + encodeURIComponent(subject);
+  }
+
+  function showModel(choice) {
+    choices.forEach(button => {
+      const selected = choice === button;
+      button.setAttribute('aria-pressed', String(selected));
+      const model = document.getElementById(button.getAttribute('aria-controls'));
+      model.hidden = !selected;
+      if (!selected) return;
+
+      active = model;
+      updateColor(model);
+    });
+    displayStage();
+  }
+
+  choices.forEach(choice => {
+    choice.addEventListener('click', () => showModel(choice));
+    const model = document.getElementById(choice.getAttribute('aria-controls'));
+    const colors = model.querySelector('.frame-colors');
+    colors.hidden = false;
+    colors.addEventListener('change', event => {
+      color = event.target.value;
+      updateColor(model);
+      displayStage();
+    });
+    const toggle = model.querySelector('.view-3d');
+    toggle.hidden = false;
+    toggle.addEventListener('click', async () => {
+      toggle.setAttribute('aria-busy','true');
+      try {
+        await loadViewer();
+        if (active !== model) return;
+        viewer ??= window.Twinberry3D.create(canvas);
+        is3D = true;
+        displayStage();
+        canvas.focus({preventScroll:true});
+      } catch {
+        unavailable();
+      } finally {
+        toggle.removeAttribute('aria-busy');
+      }
+    });
+    model.querySelectorAll('.views button').forEach((view, index) => {
+      view.addEventListener('click', () => {
+        is3D = false;
+        viewIndex = index;
+        showModel(choice);
+      });
+    });
+  });
+  showModel(choices.find(choice => '#' + choice.getAttribute('aria-controls') === location.hash) || choices[0]);
+  picker.hidden = false;
+
   const loader = document.querySelector('.preloader');
   if (loader && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     const photo = document.querySelector('.product img');

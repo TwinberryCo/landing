@@ -14,11 +14,11 @@ IMAGE = SITE + 'images/occhiali-hd.webp'
 META = {
     HOME: {
         'it': ('Occhiali su misura con scansione e stampa 3D | Twinberry',
-               'Scopri Twinberry Classic, la montatura modulare creata dalla scansione 3D del tuo viso. Scegli forma e colore e chiedi un preventivo per i tuoi occhiali.'),
+               'Scopri Twinberry Model O, la montatura modulare creata dalla scansione 3D del tuo viso. Scegli forma e colore e chiedi un preventivo per i tuoi occhiali.'),
         'en': ('Made-to-measure glasses with 3D scanning and printing | Twinberry',
-               'Discover Twinberry Classic, a modular frame made from a 3D scan of your face. Choose your shape and colour and request a quote for your custom glasses.'),
+               'Discover Twinberry Model O, a modular frame made from a 3D scan of your face. Choose your shape and colour and request a quote for your custom glasses.'),
         'de': ('Brillen nach Maß mit 3D-Scan und 3D-Druck | Twinberry',
-               'Entdecke Twinberry Classic, die modulare Brillenfassung nach Maß. Wir scannen dein Gesicht in 3D. Wähle Form und Farbe und fordere ein Angebot an.'),
+               'Entdecke Twinberry Model O, die modulare Brillenfassung nach Maß. Wir scannen dein Gesicht in 3D. Wähle Form und Farbe und fordere ein Angebot an.'),
     },
     POLICY: {
         'it': ('Informativa sui cookie | Twinberry', 'Scopri quali cookie utilizza Twinberry e come gestire le tue preferenze di consenso.'),
@@ -26,6 +26,78 @@ META = {
         'de': ('Cookie-Richtlinie | Twinberry', 'Erfahre, welche Cookies Twinberry verwendet und wie du deine Einwilligung verwalten kannst.'),
     },
 }
+
+
+def model_gallery(lang):
+    views = {
+        'it': ['Vista frontale', 'Vista di tre quarti', 'Vista laterale', 'Logo sull’asta'],
+        'en': ['Front view', 'Three-quarter view', 'Side view', 'Temple logo'],
+        'de': ['Vorderansicht', 'Schrägansicht', 'Seitenansicht', 'Logo am Bügel'],
+    }[lang]
+    contact = {'it': 'Chiedi informazioni', 'en': 'Enquire by email', 'de': 'Anfrage senden'}[lang]
+    descriptions = {
+        'it': [
+            'Due cerchi e un ponte sottile. Le aste dritte, a sezione rettangolare, portano il simbolo Twinberry vicino alla cerniera.',
+            'Un cerchio e un quadrato dagli angoli morbidi. Il pittogramma Twinberry diventa la forma della montatura.',
+            'Un profilo sottile, con lenti ampie e arrotondate. Due piccoli inserti argentati segnano gli angoli del frontale.',
+            'Il bordo superiore sale verso le tempie e si assottiglia sotto le lenti, disegnando una delicata forma a farfalla.',
+        ],
+        'en': [
+            'Two circles joined by a slim bridge. Straight, flat-sided temples carry the Twinberry mark near the hinge.',
+            'A circle and a soft-edged square turn the Twinberry symbol into a frame.',
+            'A fine rim surrounds generous rounded lenses. Small silver accents mark the outer corners.',
+            'The upper rim sweeps up at the temples and tapers below the lenses for a subtle butterfly shape.',
+        ],
+        'de': [
+            'Zwei Kreise und ein schmaler Steg. Die geraden, flachen Bügel tragen das Twinberry-Zeichen am Scharnier.',
+            'Ein Kreis und ein Quadrat mit abgerundeten Ecken machen das Twinberry-Zeichen zur Brillenfassung.',
+            'Ein feiner Rand umschließt die großen, rundlichen Gläser. Kleine silberne Einsätze betonen die äußeren Ecken.',
+            'Der obere Rand steigt an den Schläfen an und wird unter den Gläsern schmaler. So entsteht eine sanfte Schmetterlingsform.',
+        ],
+    }[lang]
+    open_3d = {'it': 'Vista 3D', 'en': 'View in 3D', 'de': '3D-Ansicht'}[lang]
+    colors = json.loads((SRC / 'colors.json').read_text(encoding='utf-8'))
+    color_label = {'it': 'Colore', 'en': 'Colour', 'de': 'Farbe'}[lang]
+    models = 'OTPF'
+    switches = ''.join(
+        f'<button type="button" aria-controls="model-{m.lower()}" aria-pressed="{str(m == "O").lower()}">Model {m}</button>'
+        for m in models
+    )
+    cards = [f'<div class="model-picker" hidden>{switches}</div>']
+    for model, description in zip(models, descriptions):
+        name = f'Twinberry Model {model}'
+        base = f'images/models/{model.lower()}'
+        swatches = ''.join(
+            f'<label title="{color[lang]}" style="--swatch:{color["hex"]}">'
+            f'<input type="radio" name="color-{model}" value="{key}" aria-label="{color[lang]}"'
+            f'{" checked" if key == "black" else ""}></label>'
+            for key, color in colors.items()
+        )
+        thumbnails = ''.join(
+            f'<button type="button" aria-pressed="{str(i == 1).lower()}">'
+            f'<img src="images/models/thumbs/{model.lower()}-{i}.webp" data-full="{base}-{i}.webp" loading="lazy" width="320" height="320" alt="{name} · {views[i]}"></button>'
+            for i in (1, 0, 2, 3)
+        )
+        cards.append(f'''<article class="model" id="model-{model.lower()}">
+          <div class="stage">
+            <img src="{base}-1.webp" loading="lazy" width="1800" height="1800" alt="{name} · {views[1]}">
+            <button type="button" class="view-3d" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2 22 7v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>
+              {open_3d}
+            </button>
+          </div>
+          <div class="model-info">
+            <h3>Twinberry <em>Model {model}</em></h3>
+            <p>{description}</p>
+            <div class="frame-colors" role="group" aria-label="{color_label}" hidden>
+              <span><span class="color-label">{color_label} · </span><strong>{colors['black'][lang]}</strong></span>
+              <div class="swatches">{swatches}</div>
+            </div>
+            <div class="views">{thumbnails}</div>
+            <a class="pill" href="mailto:info@twinberry.it?subject=Twinberry%20Model%20{model}" aria-label="{contact} · {name}">{contact} <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </article>''')
+    return '\n        '.join(cards)
 
 
 def schema(url, lang, title, description):
@@ -59,9 +131,9 @@ def head(page, lang, urls):
              'locale': {'it': 'it_IT', 'en': 'en_GB', 'de': 'de_DE'}[lang],
              'title': title, 'description': description, 'image': IMAGE,
              'image:width': '1536', 'image:height': '1024',
-             'image:alt': {'it': 'Dettaglio della montatura Twinberry Classic',
-                           'en': 'Twinberry Classic frame detail',
-                           'de': 'Detail der Twinberry Classic'}[lang]}
+             'image:alt': {'it': 'Dettaglio della montatura Twinberry Model O',
+                           'en': 'Twinberry Model O frame detail',
+                           'de': 'Detail der Twinberry Model O'}[lang]}
     tags.extend(f'<meta property="og:{key}" content="{escape(value)}">' for key, value in props.items())
     tags.append('<meta name="twitter:card" content="summary_large_image">')
     if page == HOME:
@@ -79,8 +151,10 @@ def localize(source, page, lang, urls):
     for key, attr in [('label', 'aria-label'), ('alt', 'alt'), ('placeholder', 'placeholder')]:
         pattern = rf'{attr}="([^"]*)" data-en-{key}="([^"]*)" data-de-{key}="([^"]*)"'
         html = re.sub(pattern, lambda m: f'{attr}="{dict(zip(PATHS, m.groups()))[lang]}"', html)
+    if page == HOME:
+        html = html.replace('{{models}}', model_gallery(lang))
     prefix = '../' if PATHS[lang] else ''
-    html = re.sub(r'(src|href)="(?=images/|css/|js/|android-chrome-192x192.png|apple-touch-icon.png|site.webmanifest)',
+    html = re.sub(r'(src|href|data-full)="(?=images/|css/|js/|android-chrome-192x192.png|apple-touch-icon.png|site.webmanifest)',
                   rf'\1="{prefix}', html)
     for code, path in PATHS.items():
         dest = prefix + path + ('' if page == HOME else POLICY)

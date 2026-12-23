@@ -1,0 +1,7 @@
+{
+  "black": {"hex":"#222222","it":"Nero","en":"Black","de":"Schwarz"},
+  "navy": {"hex":"#244d80","it":"Blu notte","en":"Midnight blue","de":"Nachtblau"},
+  "forest": {"hex":"#346449","it":"Verde bosco","en":"Forest green","de":"Waldgrün"},
+  "wine": {"hex":"#8c3347","it":"Bordeaux","en":"Burgundy","de":"Bordeauxrot"},
+  "sand": {"hex":"#caa680","it":"Sabbia","en":"Sand","de":"Sand"}
+}
