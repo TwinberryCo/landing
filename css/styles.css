@@ -99,7 +99,7 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
 }
 .masthead .support:hover { background: var(--ink); color: white }
 .support .icon { width: 18px; height: 18px }
-/* Keep one contact action: the link after Newsletter or the desktop button. */
+/* Keep one contact action: the link before Newsletter or the desktop button. */
 .masthead nav a[href="#contatti"] { display: none }
 @media (max-width: 1060px) {
   .masthead nav a[href="#contatti"] { display: block }
