@@ -7,7 +7,7 @@ const { chromium } = require('playwright-core');
 const { writeFileSync } = require('node:fs');
 const path = require('node:path');
 const colors = require('./colors.json');
-const views = ['cover', ...[...'otpf'].flatMap(model =>
+const views = ['cover', ...[...'pfmot'].flatMap(model =>
   [1,0,2,3].map(view => model + '-' + view))];
 const size = 3072;
 
@@ -18,7 +18,7 @@ async function render(names) {
     nodePaths: (process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean)
   });
   // Release the WebGL and high-resolution canvas buffers between models.
-  for (const model of 'otpf') {
+  for (const model of 'pfmot') {
     const batch = names.filter(name => (name === 'cover' ? 'o' : name[0]) === model);
     if (batch.length) await renderModel(batch, bundle.outputFiles[0].text);
   }

@@ -69,8 +69,8 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
   position: sticky;
   top: 0;
   z-index: 10;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   height: var(--bar);
   padding-inline: var(--edge);
@@ -86,7 +86,31 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
   text-decoration: underline;
   text-underline-offset: .3em;
 }
-.tools { justify-self: end; gap: 2.3vw }
+.tools { gap: clamp(10px, 1vw, 20px) }
+.masthead .support {
+  min-height: 44px;
+  padding-inline: 1.1rem;
+  gap: .55rem;
+  font-size: .88rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.masthead .support:hover { background: var(--ink); color: white }
+.support .icon { width: 18px; height: 18px }
+@media (min-width: 1061px) {
+  .masthead nav a[href="#contatti"] { display: none }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .masthead nav { gap: 1.65vw; font-size: .85rem }
+  .masthead .pill { padding-inline: .85rem; gap: .45rem }
+  .masthead .brand img { width: 112px }
+  .masthead .languages a { padding-inline: .32rem }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+  .masthead .pill.small { display: none }
+}
 .languages { font-size: .81rem; font-weight: 500; color: #62625f }
 .languages span { color: #aaa }
 .languages a { padding-inline: .5rem }
@@ -329,7 +353,6 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
 }
 @media (max-width: 900px) {
   :root { --bar: 72px; --edge: max(24px, 5vw) }
-  .masthead { display: flex; justify-content: space-between }
   .js .masthead nav {
     display: none;
     position: absolute;
@@ -402,10 +425,23 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   .footer-base { display: grid; grid-template-columns: auto auto; justify-items: start; gap: 1rem }
   .footer-base > :last-child { grid-row: 1; grid-column: 2 }
 }
+@media (max-width: 540px) {
+  .tools { gap: 8px }
+  .masthead .support { padding-inline: .8rem; font-size: .81rem; gap: .4rem }
+  .masthead nav .languages { margin-top: .5rem; border-top: var(--rule) }
+  .masthead nav .languages a { padding: .8rem; font-size: 1rem }
+  .masthead nav .languages a:first-child { padding-left: 0 }
+  html:not(.js) .tools { flex-wrap: wrap; justify-content: flex-end; gap: 0; margin: 0 }
+  html:not(.js) .masthead { padding-block: 8px }
+}
+@media (max-width: 380px) {
+  .masthead { padding-inline: 14px }
+  .masthead .brand img { width: 92px }
+}
 @media (max-width: 360px) {
   .languages a { padding-inline: .35rem }
-  .tools { gap: 8px }
-  .brand img { width: 90px }
+  .masthead .brand img { width: 82px }
+  .masthead .support { padding-inline: .55rem; font-size: .75rem }
   .footer-base { grid-template-columns: 1fr; gap: .75rem }
   .footer-base > :last-child { grid-area: auto; margin: 0 }
 }
@@ -604,7 +640,7 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
 }
 @media (max-width: 760px) {
   .model-picker:not([hidden]) { width: 100%; margin-bottom: 1.25rem }
-  .model-picker button { flex: 1; padding-inline: 0; font-size: clamp(.74rem, 3.4vw, .94rem) }
+  .model-picker button { flex: 1; padding-inline: 0; font-size: clamp(.69rem, 3.25vw, .94rem) }
   .model:not([hidden]) { grid-template-columns: 1fr; gap: 1rem; padding-top: 0; border: 0 }
   .model-info { display: flex; flex-direction: column; max-width: none }
   .model-info h3 { font-size: min(2.4rem, 10vw, 12cqi) }

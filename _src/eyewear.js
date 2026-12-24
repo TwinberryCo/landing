@@ -4,7 +4,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { shell } from './shell.js';
 
-const heights = {O: 3, T: 3, P: 18.5, F: 16.5};
+const heights = {O: 3, T: 3, P: 18.5, F: 16.5, M: 12.2};
 const {abs, min, max, sqrt, cos, sin, PI} = Math;
 const axis = 15.5;
 const width = 4.8;
@@ -31,7 +31,16 @@ function lensShape(type,side) {
   if (type==='O') return circle(33.5,0,22.7);
   if (type==='T') return side<0 ? circle(35,0,22) : rect(35,0,44,44,10);
   const lens = new T.Shape();
-  if (type==='P') {
+  if (type==='M') {
+    lens.moveTo(9,8);
+    lens.bezierCurveTo(8.7,13,13,14.4,21,15.2);
+    lens.bezierCurveTo(33,16.6,49,15.5,56,14.1);
+    lens.bezierCurveTo(61.6,13,63.4,11.3,63,4);
+    lens.bezierCurveTo(62.5,-8.5,61.3,-13.6,55,-14.9);
+    lens.bezierCurveTo(45,-16.9,27,-16.7,19,-14.2);
+    lens.bezierCurveTo(15,-13,13.2,-7,11.5,-1.2);
+    lens.bezierCurveTo(10.3,3,9,5.6,9,8);
+  } else if (type==='P') {
     lens.moveTo(11,7);
     lens.bezierCurveTo(10,18,24,22,39,22);
     lens.bezierCurveTo(58,22,62,15,61,3);
@@ -79,7 +88,24 @@ function blend(a,b,r) {
 function outerProfile(type) {
   if (type==='O'||type==='T') return null;
   const p=new T.Shape();
-  if (type==='P') {
+  if (type==='M') {
+    // Draw the bridge and brow as one contour. Extend past the mirror
+    // plane so the closing edge stays outside the sampled half.
+    p.moveTo(-4,14.1);
+    p.lineTo(0,14.1);
+    p.bezierCurveTo(8,14.1,13,16,24,17.4);
+    p.bezierCurveTo(40,19.5,55,17.4,66,15.4);
+    p.bezierCurveTo(69.7,14.8,70,14.5,70,13);
+    p.lineTo(70,11.2);
+    p.bezierCurveTo(70,9,67.5,10,66.8,6.8);
+    p.bezierCurveTo(65,-2,66,-13.8,59,-16.2);
+    p.bezierCurveTo(50,-19.3,28,-19,18,-16.2);
+    p.bezierCurveTo(13,-14.8,10.5,-7,8.2,0);
+    p.bezierCurveTo(7,4,5.8,6,5.8,9);
+    p.bezierCurveTo(5.8,10.8,3.8,11,0,11);
+    p.lineTo(-4,11);
+    p.closePath();
+  } else if (type==='P') {
     // Keep a continuous rounded surround on all four sides of each inlay.
     // The endpiece is part of this outline, including the lower return.
     p.moveTo(7,8);
@@ -104,7 +130,7 @@ function outerProfile(type) {
 
 function front(type,step) {
   const outer=outerProfile(type);
-  const aperture=type==='P'||type==='F' ? outline(lensShape(type,1)) : null;
+  const aperture=outer ? outline(lensShape(type,1)) : null;
   const hingeY=heights[type];
   const bridgeY=type==='O'?7:8;
   function profile(sx,y) {
@@ -128,9 +154,11 @@ function front(type,step) {
       rim=outer(x,y);
       hole=aperture(x,y);
     }
-    const bridge=rounded(x-12,abs(y-bridgeY+.017*x*x)-2.15,1);
-    rim=blend(rim,bridge,3);
-    // P and F already include the endpieces in their outer profiles.
+    if (type!=='M') {
+      const bridge=rounded(x-12,abs(y-bridgeY+.017*x*x)-2.15,1);
+      rim=blend(rim,bridge,3);
+    }
+    // P, F and M already include the endpieces in their outer profiles.
     if (type==='O'||type==='T') {
       const lug=rounded(abs(x-64)-6,h,1.25);
       rim=blend(rim,lug,min(3.2,max(.001,69-x)));
@@ -208,7 +236,7 @@ function lensGeometry(path) {
 // Sweep soft rectangular sections around the ear and close each end with
 // a rounded cap. Local origin is the inner edge of the hinge.
 function temple(type) {
-  const drop=heights[type]+(type==='T'?24:22.6);
+  const drop=type==='M'?27.7:heights[type]+(type==='T'?24:22.6);
   const curve=new T.CatmullRomCurve3([
     [2,0,-.35],[2,0,-37],[1.5,0,-72],[-.5,-1,-89],
     [-2.5,-drop*.22,-99],[-5,-drop*.68,-112],[-7,-drop,-124]
@@ -281,8 +309,8 @@ export function build(type,materials,step=.42) {
   // Fold one temple before the other, leaving room for the second
   // temple to rest over the first. Opening reverses the sequence.
   frame.hinges=hinges;
-  frame.ground=type==="T"?-27:type==="O"?-26.1:-25.5;
-  frame.drop=type==="T"||type==="O"?25:32;
+  frame.ground=type==='M'?-18.3:type==="T"?-27:type==="O"?-26.1:-25.5;
+  frame.drop=type==='M'?27.7:type==="T"||type==="O"?25:32;
   frame.fold = t=>{
     hinges[0].rotation.y=PI*.5*T.MathUtils.smoothstep(t,0,.54);
     hinges[1].rotation.y=PI*.448*T.MathUtils.smoothstep(t,.46,1);

@@ -37,35 +37,39 @@ def model_gallery(lang):
     }[lang]
     contact = {'it': 'Chiedi informazioni', 'en': 'Enquire by email', 'de': 'Anfrage senden'}[lang]
     descriptions = {
-        'it': [
-            'Due cerchi e un ponte sottile. Le aste dritte, a sezione rettangolare, portano il simbolo Twinberry vicino alla cerniera.',
-            'Un cerchio e un quadrato dagli angoli morbidi. Il pittogramma Twinberry diventa la forma della montatura.',
-            'Un profilo sottile, con lenti ampie e arrotondate. Due piccoli inserti argentati segnano gli angoli del frontale.',
-            'Il bordo superiore sale verso le tempie e si assottiglia sotto le lenti, disegnando una delicata forma a farfalla.',
-        ],
-        'en': [
-            'Two circles joined by a slim bridge. Straight, flat-sided temples carry the Twinberry mark near the hinge.',
-            'A circle and a soft-edged square turn the Twinberry symbol into a frame.',
-            'A fine rim surrounds generous rounded lenses. Small silver accents mark the outer corners.',
-            'The upper rim sweeps up at the temples and tapers below the lenses for a subtle butterfly shape.',
-        ],
-        'de': [
-            'Zwei Kreise und ein schmaler Steg. Die geraden, flachen Bügel tragen das Twinberry-Zeichen am Scharnier.',
-            'Ein Kreis und ein Quadrat mit abgerundeten Ecken machen das Twinberry-Zeichen zur Brillenfassung.',
-            'Ein feiner Rand umschließt die großen, rundlichen Gläser. Kleine silberne Einsätze betonen die äußeren Ecken.',
-            'Der obere Rand steigt an den Schläfen an und wird unter den Gläsern schmaler. So entsteht eine sanfte Schmetterlingsform.',
-        ],
+        'it': {
+            'P': 'Un profilo sottile, con lenti ampie e arrotondate. Due piccoli inserti argentati segnano gli angoli del frontale.',
+            'F': 'Il bordo superiore sale verso le tempie e si assottiglia sotto le lenti, disegnando una delicata forma a farfalla.',
+            'M': 'Lenti rettangolari con angoli morbidi, un ponte alto e un bordo sottile che si incurva appena sopra le lenti.',
+            'O': 'Due cerchi e un ponte sottile. Le aste dritte, a sezione rettangolare, portano il simbolo Twinberry vicino alla cerniera.',
+            'T': 'Un cerchio e un quadrato dagli angoli morbidi. Il pittogramma Twinberry diventa la forma della montatura.',
+        },
+        'en': {
+            'P': 'A fine rim surrounds generous rounded lenses. Small silver accents mark the outer corners.',
+            'F': 'The upper rim sweeps up at the temples and tapers below the lenses for a subtle butterfly shape.',
+            'M': 'Soft corners frame the rectangular lenses. A high bridge joins the two gently curved brows.',
+            'O': 'Two circles joined by a slim bridge. Straight, flat-sided temples carry the Twinberry mark near the hinge.',
+            'T': 'A circle and a soft-edged square turn the Twinberry symbol into a frame.',
+        },
+        'de': {
+            'P': 'Ein feiner Rand umschließt die großen, rundlichen Gläser. Kleine silberne Einsätze betonen die äußeren Ecken.',
+            'F': 'Der obere Rand steigt an den Schläfen an und wird unter den Gläsern schmaler. So entsteht eine sanfte Schmetterlingsform.',
+            'M': 'Rechteckige Gläser mit abgerundeten Ecken, ein hoher Steg und ein leicht geschwungener oberer Rand.',
+            'O': 'Zwei Kreise und ein schmaler Steg. Die geraden, flachen Bügel tragen das Twinberry-Zeichen am Scharnier.',
+            'T': 'Ein Kreis und ein Quadrat mit abgerundeten Ecken machen das Twinberry-Zeichen zur Brillenfassung.',
+        },
     }[lang]
     open_3d = {'it': 'Vista 3D', 'en': 'View in 3D', 'de': '3D-Ansicht'}[lang]
     colors = json.loads((SRC / 'colors.json').read_text(encoding='utf-8'))
     color_label = {'it': 'Colore', 'en': 'Colour', 'de': 'Farbe'}[lang]
-    models = 'OTPF'
+    models = 'PFMOT'
     switches = ''.join(
-        f'<button type="button" aria-controls="model-{m.lower()}" aria-pressed="{str(m == "O").lower()}">Model {m}</button>'
+        f'<button type="button" aria-controls="model-{m.lower()}" aria-pressed="{str(m == models[0]).lower()}">Model {m}</button>'
         for m in models
     )
     cards = [f'<div class="model-picker" hidden>{switches}</div>']
-    for model, description in zip(models, descriptions):
+    for model in models:
+        description = descriptions[model]
         name = f'Twinberry Model {model}'
         base = f'images/models/{model.lower()}'
         swatches = ''.join(

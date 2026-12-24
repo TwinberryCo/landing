@@ -186,6 +186,17 @@
     setTimeout(() => loader.remove(), 2350);
   }
 
+  // Keep the support button visible next to the logo on narrow screens.
+  const languages = document.querySelector('.languages');
+  const tools = languages.parentElement;
+  const compact = matchMedia('(max-width: 540px)');
+  function placeLanguages() {
+    if (compact.matches) menu.append(languages);
+    else tools.prepend(languages);
+  }
+  placeLanguages();
+  compact.addEventListener('change', placeLanguages);
+
   function setMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('open', open);
