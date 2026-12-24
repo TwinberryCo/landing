@@ -99,17 +99,17 @@ p:not(.label) { color: var(--muted); line-height: 1.6; letter-spacing: -.019em; 
 }
 .masthead .support:hover { background: var(--ink); color: white }
 .support .icon { width: 18px; height: 18px }
-@media (min-width: 1061px) {
-  .masthead nav a[href="#contatti"] { display: none }
+/* Keep one contact action: the link after Newsletter or the desktop button. */
+.masthead nav a[href="#contatti"] { display: none }
+@media (max-width: 1060px) {
+  .masthead nav a[href="#contatti"] { display: block }
+  .masthead .pill.small { display: none }
 }
 @media (min-width: 901px) and (max-width: 1250px) {
   .masthead nav { gap: 1.65vw; font-size: .85rem }
   .masthead .pill { padding-inline: .85rem; gap: .45rem }
   .masthead .brand img { width: 112px }
   .masthead .languages a { padding-inline: .32rem }
-}
-@media (min-width: 901px) and (max-width: 1060px) {
-  .masthead .pill.small { display: none }
 }
 .languages { font-size: .81rem; font-weight: 500; color: #62625f }
 .languages span { color: #aaa }
@@ -389,7 +389,6 @@ footer { padding: clamp(56px, 6vw, 116px) var(--edge) 2rem; background: var(--in
   :root { --space: 64px; --bar: 68px; --edge: clamp(20px, 6vw, 40px) }
   .brand img { width: 106px }
   .tools { gap: 16px }
-  .pill.small { display: none }
   .pill { font-size: .91rem; min-height: 51px; padding-inline: 1.4rem }
   h1 { font-size: clamp(3.7rem, 14.7vw, 5.3rem); line-height: .96 }
   h2 { font-size: clamp(2.65rem, 9.5vw, 3.6rem) }
